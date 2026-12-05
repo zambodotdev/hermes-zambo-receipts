@@ -6,6 +6,8 @@
 
 # Zambo Receipts for Hermes Agent
 
+**Free 72-hour trial, live now:** claim your trial key at https://zambo.dev/pricing/#free-trial and run one real job right away (the 72-hour clock starts at your first work call). No card needed. After the trial, a $0.99 Day Pass finishes the day, and $29 covers the month.
+
 **Every Hermes session ends with a receipt anyone can check.**
 
 Zambo Receipts is a Hermes Agent plugin that journals each tool call in a
