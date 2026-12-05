@@ -10,7 +10,7 @@
 
 Zambo Receipts is a Hermes Agent plugin that journals each tool call in a
 session to [Zambo](https://zambo.dev) as it happens, and wraps the finished
-session into a verifiable [AER-1](https://zambo.dev/aer1) receipt: a public
+session into a verifiable [AER-1](https://zambo.dev/aer-1) receipt: a public
 record at `zambo.dev/run/<id>` that commits to what the agent did, step by
 step, with a hash of every result. When someone asks "what did your agent
 actually do?", the answer stops being the agent's word and becomes a link
@@ -72,15 +72,14 @@ surfaces one.
   4,000 characters each).
 - Each install generates one random caller id (`hermes-<10 hex>`) stored in
   the plugin's data directory. Zambo metering is per network by design, so
-  installs on the same network share the daily free tier. No
+  installs on the same network share one trial key. No
   account, no API key, no credentials of any kind are used or stored.
 - Local state (session records, the offline outbox, the caller id) lives
   under the active profile's Hermes home (`get_hermes_home()`), at
   `plugin-data/zambo-receipts/`. The outbox is capped at 500 entries and
   7 days of age, and entries Zambo rejected for quota are not retried
   until the next day.
-- Free tier: Every tool free once a day, plus 3 continue calls. One free
-  wrap-up handover per day, and pickup is always free. Receipt checks are
+- Free trial: 72 hours from the first successful work tool, started by verifying an email and receiving a private access key, no card and no account. Handover pickup is always free. Receipt checks are
   free too. A long session can outrun the free journal
   quota: extra calls stay in the local outbox, still hash-committed by the
   wrap, and flush the next day. A Zambo Day Pass or Pass raises the limit.
