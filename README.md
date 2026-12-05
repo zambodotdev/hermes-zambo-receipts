@@ -33,7 +33,7 @@ implementations run against the same five outcomes.
 - **Automatic journaling** (`post_tool_call` hook): every tool call in the
   session is recorded: tool name, duration, result size, and the SHA-256 of
   the result. Calls are journaled to Zambo live; if the network is down or
-  the free daily tier runs out, they wait in a durable local outbox and
+  the 72-hour free trial runs out, they wait in a durable local outbox and
   flush automatically.
 - **Automatic wrap** (`on_session_finalize` hook): when a session
   finalizes (`/new`, quit, gateway reset), the journaled job is wrapped
@@ -80,7 +80,7 @@ surfaces one.
   7 days of age, and entries Zambo rejected for quota are not retried
   until the next day.
 - Free trial: 72 hours from the first successful work tool, started by verifying an email and receiving a private access key, no card and no account. Handover pickup is always free. Receipt checks are
-  free too. A long session can outrun the free journal
+  free too. A long session can outrun the trial journal
   quota: extra calls stay in the local outbox, still hash-committed by the
   wrap, and flush the next day. A Zambo Day Pass or Pass raises the limit.
 - The plugin never overrides a Hermes tool, never patches core, spawns no
