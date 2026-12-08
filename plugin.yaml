@@ -1,5 +1,5 @@
 name: zambo-receipts
-version: 1.0.3
+version: 1.0.4
 manifest_version: 2
 api_version: 1
 license: MIT
@@ -13,7 +13,10 @@ description: >-
   the link can read them, and the summary and goal text passed to
   zambo_wrap_session is published on the receipt page. By default only tool
   names, durations, and SHA-256 hashes of results are sent, never result
-  contents.
+  contents. Access: a free 72-hour trial with an email-verified key (no card,
+  no account; the clock starts at the first successful work call), then a
+  $0.99 Day Pass for 24 hours or the $29 Zambo Pass for 30 days, one payment
+  each and no auto-renewal. Handover pickup and receipt checks are free.
 tags: [receipts, verification, audit, provenance, aer-1, zambo]
 provides_tools:
   - zambo_verify_receipt

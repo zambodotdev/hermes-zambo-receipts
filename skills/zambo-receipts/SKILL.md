@@ -31,6 +31,6 @@ does not prove the work was done well.
 
 Call `zambo_session_status` when the user asks what has been journaled, or
 when a wrap seems to have missed calls. Calls that could not reach Zambo
-(network down, free daily tier used up) wait in a local outbox and flush
+(network down, trial or pass access ended) wait in a local outbox and flush
 automatically; the wrap binds their hashes through the session log digest
 either way.

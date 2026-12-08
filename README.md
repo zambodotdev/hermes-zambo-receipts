@@ -7,7 +7,7 @@
 
 # Zambo Receipts for Hermes Agent
 
-**Free 72-hour trial, live now:** claim your trial key at https://zambo.dev/pricing/#free-trial and run one real job right away (the 72-hour clock starts at your first work call). No card needed. After the trial, a $0.99 Day Pass finishes the day, and $29 covers the month.
+**Free 72-hour trial, live now:** claim your trial key at https://zambo.dev/pricing/#free-trial and run one real job right away (the 72-hour clock starts at your first work call). No card needed. After the trial: a Day Pass is $0.99 for 24 hours, and the Zambo Pass is $29 for 30 days. One payment each, no auto-renewal.
 
 **Every Hermes session ends with a receipt anyone can check.**
 
@@ -85,7 +85,9 @@ surfaces one.
 - Free trial: 72 hours from the first successful work tool, started by verifying an email and receiving a private access key, no card and no account. Handover pickup is always free. Receipt checks are
   free too. A long session can outrun the trial journal
   quota: extra calls stay in the local outbox, still hash-committed by the
-  wrap, and flush the next day. A Zambo Day Pass or Pass raises the limit.
+  wrap, and flush when access resumes. A Day Pass ($0.99 for 24 hours) or
+  the Zambo Pass ($29 for 30 days) restores full access; handover pickup
+  and receipt checks stay free either way.
 - The plugin never overrides a Hermes tool, never patches core, spawns no
   processes, and does nothing at all when Zambo is unreachable except
   buffer locally. Every hook and handler fails quietly by design.

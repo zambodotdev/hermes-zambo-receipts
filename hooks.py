@@ -2,7 +2,7 @@
 
 Every Hermes tool call is recorded locally the moment it returns. When
 auto-journal is on, the call is also journaled to Zambo right away; if Zambo
-is unreachable (or the caller's free daily tier is used up), the entry waits
+is unreachable (or the caller's trial or pass access has ended), the entry waits
 in a durable outbox on disk and is flushed at wrap time or session end.
 
 Privacy: by default only the tool name, duration, result size, and the
@@ -63,8 +63,8 @@ def data_dir():
 
 
 def load_caller_id():
-    """One stable caller identity per install, so each user's Zambo free
-    daily tier is their own, never shared with other installs."""
+    """One stable caller identity per install, so each install's Zambo
+    access is its own, never shared with other installs."""
     path = data_dir() / "caller.txt"
     try:
         value = path.read_text().strip()

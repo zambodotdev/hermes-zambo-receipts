@@ -51,7 +51,7 @@ SESSION_STATUS = {
     "description": (
         "Report this session's Zambo receipt state: how many tool calls were "
         "journaled, how many are buffered locally because Zambo was unreachable "
-        "or the free daily tier ran out, and the last receipt link if the "
+        "or the caller's trial or pass access has ended, and the last receipt link if the "
         "session was already wrapped."
     ),
     "parameters": {"type": "object", "properties": {}, "required": []},
