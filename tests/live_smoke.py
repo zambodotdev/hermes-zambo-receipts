@@ -1,11 +1,13 @@
 """Live smoke test: drives the real hooks against production Zambo.
 
-Run:  python3 tests/live_smoke.py
+Run:  ZAMBO_KEY=<trial or pass key> python3 tests/live_smoke.py
 Prints the wrapped session's public receipt link. Uses a throwaway caller
-id, so it consumes a few of that caller's free daily calls and nothing else.
+id. A key is required: without one, Zambo refuses the calls
+(trial_required) and they park in the outbox instead of journaling.
 """
 
 import json
+import os
 import sys
 import uuid
 from pathlib import Path
@@ -18,7 +20,8 @@ from hooks import Journal, make_hooks
 
 def main():
     caller = "hermes-smoke-" + uuid.uuid4().hex[:6]
-    journal = Journal(ZamboClient(caller=caller))
+    api_key = os.environ.get("ZAMBO_KEY") or None
+    journal = Journal(ZamboClient(caller=caller, api_key=api_key))
     start, post, end = make_hooks(journal)
     sid = "live-smoke-session"
     start(session_id=sid, model="smoke", platform="cli")

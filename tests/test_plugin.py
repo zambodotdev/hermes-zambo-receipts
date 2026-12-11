@@ -273,3 +273,75 @@ def test_rejection_is_an_error_not_a_success():
     c = RejectingClient(caller="hermes-test")
     with pytest.raises(ZamboError):
         c.journal(session_id="s", job_id="j", tool_name="terminal", metadata={})
+
+
+class _FakeResponse:
+    status_code = 200
+
+    def json(self):
+        return {"result": {"structuredContent": {"entry": {"entry_id": "e1"}}}}
+
+
+def _capture_headers(monkeypatch):
+    seen = {}
+
+    def fake_post(url, json=None, headers=None, timeout=None):
+        seen["headers"] = headers or {}
+        return _FakeResponse()
+
+    monkeypatch.setattr("requests.post", fake_post)
+    return seen
+
+
+def test_api_key_sent_as_header(monkeypatch):
+    seen = _capture_headers(monkeypatch)
+    c = ZamboClient(caller="hermes-test", api_key="trial-key-123")
+    c.journal(session_id="s", job_id="j", tool_name="terminal", metadata={})
+    assert seen["headers"].get("X-Zambo-Key") == "trial-key-123"
+
+
+def test_no_key_no_header(monkeypatch):
+    seen = _capture_headers(monkeypatch)
+    c = ZamboClient(caller="hermes-test")
+    c.journal(session_id="s", job_id="j", tool_name="terminal", metadata={})
+    assert "X-Zambo-Key" not in seen["headers"]
+
+
+def test_register_reads_zambo_key_setting():
+    ctx = FakeCtx(config={"zambo_key": "trial-key-xyz"})
+    register(ctx)
+    assert "zambo_wrap_session" in ctx.tools  # registration still succeeds
+
+
+def test_trial_required_refusal_raises_and_buffers():
+    """The live refusal shape: isError + structuredContent.error with code
+    trial_required and quota_handle fields in the payload. It must raise a
+    plain ZamboError (not the park-until-tomorrow quota error), and the
+    journal must buffer the call in the outbox, not count it journaled."""
+
+    class TrialRequiredClient(ZamboClient):
+        def _post(self, payload, timeout=None):
+            return {
+                "result": {
+                    "isError": True,
+                    "content": [{"type": "text", "text": "Start a free trial"}],
+                    "structuredContent": {
+                        "error": {
+                            "code": "trial_required",
+                            "message": "Start a free trial: call request_trial with your email",
+                        },
+                        "quota_handle": "zch_example",
+                        "quota_burned": 0,
+                    },
+                }
+            }
+
+    c = TrialRequiredClient(caller="hermes-test")
+    with pytest.raises(ZamboError) as excinfo:
+        c.journal(session_id="s", job_id="j", tool_name="terminal", metadata={})
+    assert not isinstance(excinfo.value, ZamboQuotaError)
+
+    journal = Journal(TrialRequiredClient(caller="hermes-test"))
+    journal.record_call("sT", "terminal", "out", 3)
+    assert journal.sessions["sT"].journaled == 0
+    assert journal.outbox_size() == 1

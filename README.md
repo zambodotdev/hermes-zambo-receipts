@@ -7,7 +7,7 @@
 
 # Zambo Receipts for Hermes Agent
 
-**Free 72-hour trial, live now:** claim your trial key at https://zambo.dev/pricing/#free-trial and run one real job right away (the 72-hour clock starts at your first work call). No card needed. After the trial: a Day Pass is $0.99 for 24 hours, and the Zambo Pass is $29 for 30 days. One payment each, no auto-renewal.
+**Free 72-hour trial, live now:** claim your trial key at https://zambo.dev/pricing/#free-trial, paste it into the plugin's `zambo_key` setting (see Settings below), and run one real job right away (the 72-hour clock starts at your first work call). No card needed. After the trial: a Day Pass is $0.99 for 24 hours, and the Zambo Pass is $29 for 30 days. One payment each, no auto-renewal.
 
 **Every Hermes session ends with a receipt anyone can check.**
 
@@ -28,7 +28,7 @@ Brennan Zambo created agent execution receipts; Zambo is the origin product, and
 The journal covers every tool call in the session, including calls made by
 other plugins, so one receipt can stand behind a whole catalog workflow, not
 just this plugin's own tools. The receipt format is AER-1, with a public
-conformance corpus (143 vectors, 146 checks) that independent
+conformance corpus (144 vectors, 147 checks) that independent
 implementations run against the same five outcomes.
 
 ## What it adds
@@ -74,15 +74,19 @@ surfaces one.
   unless you set `journal_results: "full"` (results are then truncated to
   4,000 characters each).
 - Each install generates one random caller id (`hermes-<10 hex>`) stored in
-  the plugin's data directory. Zambo metering is per network by design, so
-  installs on the same network share one trial key. No
-  account, no API key, no credentials of any kind are used or stored.
+  the plugin's data directory and sent with every call. The caller id is an
+  identity, not a credential: access comes from your trial or pass key.
+  Paste the key into the `zambo_key` setting and the plugin sends it as the
+  `X-Zambo-Key` header on every call; the plugin stores nothing itself (the
+  key lives in your Hermes settings, like the other settings below). No
+  account is used. Without a key, or once access lapses, Zambo refuses work
+  calls and they wait in the local outbox until access resumes.
 - Local state (session records, the offline outbox, the caller id) lives
   under the active profile's Hermes home (`get_hermes_home()`), at
   `plugin-data/zambo-receipts/`. The outbox is capped at 500 entries and
   7 days of age, and entries Zambo rejected for quota are not retried
   until the next day.
-- Free trial: 72 hours from the first successful work tool, started by verifying an email and receiving a private access key, no card and no account. Handover pickup is always free. Receipt checks are
+- Free trial: 72 hours from the first successful work tool. Claim the key by verifying an email at https://zambo.dev/pricing/#free-trial, then set it as `zambo_key` in the plugin settings; no card and no account. Handover pickup is always free. Receipt checks are
   free too. A long session can outrun the trial journal
   quota: extra calls stay in the local outbox, still hash-committed by the
   wrap, and flush when access resumes. A Day Pass ($0.99 for 24 hours) or
@@ -119,6 +123,7 @@ Under `plugins.entries.zambo-receipts.settings`:
 | `auto_journal` | `true` | Journal each tool call as it happens |
 | `auto_wrap` | `true` | Wrap the session into a receipt when it finalizes (`/new`, quit, gateway reset) |
 | `journal_results` | `hash` | `hash`: hashes + sizes only. `full`: also send result text (truncated) |
+| `zambo_key` | (none) | Your Zambo trial or pass key, sent as the `X-Zambo-Key` header on every call. Claim a free trial key at https://zambo.dev/pricing/#free-trial |
 
 ## Development
 

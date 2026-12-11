@@ -38,8 +38,11 @@ def register(ctx):
     auto_journal = bool(_setting(ctx, "auto_journal", True))
     auto_wrap = bool(_setting(ctx, "auto_wrap", True))
     journal_results = str(_setting(ctx, "journal_results", "hash"))
+    zambo_key = str(_setting(ctx, "zambo_key", "") or "").strip()
 
-    client = ZamboClient(base_url=api_url, caller=load_caller_id())
+    client = ZamboClient(
+        base_url=api_url, caller=load_caller_id(), api_key=zambo_key or None
+    )
     journal = Journal(
         client,
         auto_journal=auto_journal,

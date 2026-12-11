@@ -30,11 +30,19 @@ _QUOTA_HINTS = ("quota", "daily_free", "daily limit", "daily calls", "rate_limit
 
 
 class ZamboClient:
-    def __init__(self, base_url=DEFAULT_URL, caller="hermes-agent", timeout=8.0):
+    def __init__(self, base_url=DEFAULT_URL, caller="hermes-agent", timeout=8.0,
+                 api_key=None):
         self.base_url = base_url
         self.caller = caller
         self.timeout = timeout
+        self.api_key = api_key or None
         self._seq = 0
+
+    def _headers(self):
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["X-Zambo-Key"] = self.api_key
+        return headers
 
     def _post(self, payload, timeout=None):
         # Prefer requests when the host environment has it: it rides through
@@ -47,7 +55,8 @@ class ZamboClient:
         if requests is not None:
             try:
                 resp = requests.post(
-                    self.base_url, json=payload, timeout=timeout or self.timeout
+                    self.base_url, json=payload, headers=self._headers(),
+                    timeout=timeout or self.timeout
                 )
             except Exception as e:
                 raise ZamboError(f"Zambo unreachable: {e}") from e
@@ -63,7 +72,7 @@ class ZamboClient:
             req = urllib.request.Request(
                 self.base_url,
                 data=body,
-                headers={"Content-Type": "application/json"},
+                headers=self._headers(),
                 method="POST",
             )
             try:
@@ -100,18 +109,32 @@ class ZamboClient:
             raise ZamboError(f"Zambo error: {data['error']}")
         result = data.get("result") or {}
         structured = result.get("structuredContent")
-        if isinstance(structured, dict) and (
-            structured.get("rejection") or structured.get("executed") is False
+        structured_is_dict = isinstance(structured, dict)
+        if not structured_is_dict:
+            structured = {}
+        # Refusal shapes: the legacy rejection flag, and the current
+        # isError + structuredContent.error shape (e.g. trial_required when
+        # the caller has no active trial or pass). Both must raise, or the
+        # caller counts a refused call as journaled.
+        if (
+            result.get("isError")
+            or structured.get("rejection")
+            or structured.get("executed") is False
+            or structured.get("error")
         ):
             err = structured.get("error") or {}
             message = "Zambo rejected the call: " + str(
                 err.get("message") or err or "unknown"
             )
-            blob = json.dumps(structured, default=str).lower()
-            if any(hint in blob for hint in _QUOTA_HINTS):
+            # Quota parking is decided from the error itself, not the whole
+            # payload: refusal payloads carry quota_handle fields that would
+            # otherwise park access refusals (fixable by adding a key) until
+            # the next day.
+            signal = (str(err.get("code") or "") + " " + str(err.get("message") or "")).lower()
+            if any(hint in signal for hint in _QUOTA_HINTS):
                 raise ZamboQuotaError(message)
             raise ZamboError(message)
-        if isinstance(structured, dict):
+        if structured_is_dict:
             return structured
         for item in result.get("content") or []:
             if item.get("type") == "text":
