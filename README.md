@@ -7,7 +7,7 @@
 
 # Zambo Receipts for Hermes Agent
 
-**Free 72-hour trial, live now:** claim your trial key at https://zambo.dev/api/free-pass/, set it in the plugin's `zambo_key` secret setting (see Settings below), and run one real job right away (the 72-hour clock starts at your first work call). No card needed. After the trial: a Day Pass is $0.99 for 24 hours, and the Zambo Pass is $29 for 30 days. One payment each, no auto-renewal.
+**Free 72-hour trial, live now:** call request_trial inside the MCP (https://zambo.dev/mcp) with your email, open the confirmation link it sends you, and your 72 hours start on your first real work call. Set the key it gives you in the plugin's `zambo_key` secret setting (see Settings below), and run one real job right away. No card needed. After the trial: a Day Pass is $0.99 for 24 hours, and the Zambo Pass is $29 for 30 days. One payment each, no auto-renewal.
 
 **Every Hermes session ends with a receipt anyone can check.**
 
@@ -87,7 +87,7 @@ surfaces one.
   `plugin-data/zambo-receipts/`. The outbox is capped at 500 entries and
   7 days of age, and entries Zambo rejected for quota are not retried
   until the next day.
-- Free trial: 72 hours from the first successful work tool. Claim the key by verifying an email at https://zambo.dev/api/free-pass/, then set it in the `zambo_key` secret setting; no card and no account. Handover pickup is always free. Receipt checks are
+- Free trial: call request_trial inside the MCP (https://zambo.dev/mcp) with your email, open the confirmation link it sends you, and your 72 hours start on your first real work call. Then set the key in the `zambo_key` secret setting; no card and no account. Handover pickup is always free. Receipt checks are
   free too. A long session can outrun the trial journal
   quota: extra calls stay in the local outbox, still hash-committed by the
   wrap, and flush when access resumes. A Day Pass ($0.99 for 24 hours) or
@@ -124,7 +124,7 @@ Under `plugins.entries.zambo-receipts.settings`:
 | `auto_journal` | `true` | Journal each tool call as it happens |
 | `auto_wrap` | `true` | Wrap the session into a receipt when it finalizes (`/new`, quit, gateway reset) |
 | `journal_results` | `hash` | `hash`: hashes + sizes only. `full`: also send result text (truncated) |
-| `zambo_key` (secret) | (none) | Your Zambo trial or pass key, sent as the `X-Zambo-Key` header on every call. A secret field: Hermes stores it in your profile's `.env`, never in `config.yaml`, and the plugin reads it through Hermes's secret scope. Claim a free trial key at https://zambo.dev/api/free-pass/ |
+| `zambo_key` (secret) | (none) | Your Zambo trial or pass key, sent as the `X-Zambo-Key` header on every call. A secret field: Hermes stores it in your profile's `.env`, never in `config.yaml`, and the plugin reads it through Hermes's secret scope. Start the free trial: call request_trial inside the MCP (https://zambo.dev/mcp) with your email, open the confirmation link it sends you, and your 72 hours start on your first real work call |
 
 ## Development
 
