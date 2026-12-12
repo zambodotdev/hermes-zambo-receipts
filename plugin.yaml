@@ -1,5 +1,5 @@
 name: zambo-receipts
-version: 1.0.5
+version: 1.0.6
 manifest_version: 2
 api_version: 1
 license: MIT
@@ -14,9 +14,10 @@ description: >-
   zambo_wrap_session is published on the receipt page. By default only tool
   names, durations, and SHA-256 hashes of results are sent, never result
   contents. Access: claim a free 72-hour trial key by email (no card, no
-  account; the clock starts at the first successful work call) and paste it
-  into the zambo_key setting; the plugin sends it as the X-Zambo-Key header
-  on every call. Then a $0.99 Day Pass for 24 hours or the $29 Zambo Pass
+  account; the clock starts at the first successful work call) and set it
+  in the zambo_key secret setting; Hermes stores it as a profile secret,
+  never in config files, the plugin reads it through Hermes's secret scope
+  and sends it as the X-Zambo-Key header on every call. Then a $0.99 Day Pass for 24 hours or the $29 Zambo Pass
   for 30 days, one payment each and no auto-renewal. Handover pickup and
   receipt checks are free.
 tags: [receipts, verification, audit, provenance, aer-1, zambo]
@@ -34,4 +35,4 @@ config_schema:
   auto_journal: {type: bool, default: true, description: "Journal each tool call to Zambo as it happens"}
   auto_wrap: {type: bool, default: true, description: "Wrap the session into a receipt when it finalizes (/new, quit, gateway reset)"}
   journal_results: {type: str, default: "hash", description: "'hash' sends only SHA-256 + size of each result; 'full' also sends the result text (truncated)"}
-  zambo_key: {type: str, default: "", description: "Your Zambo trial or pass key, sent as the X-Zambo-Key header on every call. Claim a free 72-hour trial key at https://zambo.dev/pricing/#free-trial"}
+  zambo_key: {type: secret, env: ZAMBO_KEY, description: "Your Zambo trial or pass key, sent as the X-Zambo-Key header on every call. Claim a free 72-hour trial key at https://zambo.dev/api/free-pass/"}

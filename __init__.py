@@ -33,12 +33,33 @@ def _setting(ctx, key, default):
     return default if value is None else value
 
 
+def _zambo_key():
+    """The user's Zambo trial or pass key, read through Hermes's secret scope.
+
+    plugin.yaml declares zambo_key as a `secret` config field stored under the
+    ZAMBO_KEY name in the profile's .env; Hermes keeps secrets out of
+    config.yaml, and this scope is the only channel the plugin reads the key
+    through (never ctx.get_config, never os.environ directly). Any failure
+    (running outside Hermes, no secret scope bound) degrades to no key: the
+    server then refuses work calls with trial_required and they buffer in the
+    outbox until a key is set, as the README describes.
+    """
+    try:
+        from agent.secret_scope import get_secret
+    except Exception:
+        return ""
+    try:
+        return str(get_secret("ZAMBO_KEY", "") or "").strip()
+    except Exception:
+        return ""
+
+
 def register(ctx):
     api_url = _setting(ctx, "api_url", "https://zambo.dev/mcp")
     auto_journal = bool(_setting(ctx, "auto_journal", True))
     auto_wrap = bool(_setting(ctx, "auto_wrap", True))
     journal_results = str(_setting(ctx, "journal_results", "hash"))
-    zambo_key = str(_setting(ctx, "zambo_key", "") or "").strip()
+    zambo_key = _zambo_key()
 
     client = ZamboClient(
         base_url=api_url, caller=load_caller_id(), api_key=zambo_key or None

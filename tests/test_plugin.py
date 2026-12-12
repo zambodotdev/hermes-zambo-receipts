@@ -307,10 +307,68 @@ def test_no_key_no_header(monkeypatch):
     assert "X-Zambo-Key" not in seen["headers"]
 
 
-def test_register_reads_zambo_key_setting():
-    ctx = FakeCtx(config={"zambo_key": "trial-key-xyz"})
+def _install_secret_scope(monkeypatch, value):
+    """Install a fake agent.secret_scope whose get_secret returns `value`
+    for ZAMBO_KEY; returns the list of names it was asked for."""
+    import types
+
+    asked = []
+    scope = types.ModuleType("agent.secret_scope")
+
+    def get_secret(name, default=None):
+        asked.append(name)
+        return value if name == "ZAMBO_KEY" else default
+
+    scope.get_secret = get_secret
+    agent_pkg = types.ModuleType("agent")
+    agent_pkg.secret_scope = scope
+    monkeypatch.setitem(sys.modules, "agent", agent_pkg)
+    monkeypatch.setitem(sys.modules, "agent.secret_scope", scope)
+    return asked
+
+
+def _capture_client(monkeypatch):
+    """Record the kwargs register() builds ZamboClient with."""
+    built = {}
+    real_client = plugin_init.ZamboClient
+
+    def recording_client(**kw):
+        built.update(kw)
+        return real_client(**kw)
+
+    monkeypatch.setattr(plugin_init, "ZamboClient", recording_client)
+    return built
+
+
+def test_register_reads_key_from_secret_scope(monkeypatch):
+    asked = _install_secret_scope(monkeypatch, "trial-key-xyz")
+    built = _capture_client(monkeypatch)
+    ctx = FakeCtx()
     register(ctx)
+    assert asked == ["ZAMBO_KEY"]
+    assert built.get("api_key") == "trial-key-xyz"
     assert "zambo_wrap_session" in ctx.tools  # registration still succeeds
+
+
+def test_register_ignores_zambo_key_in_config(monkeypatch):
+    # Catalog rule: credentials never come from config files. A zambo_key
+    # sitting in plain config must not be picked up.
+    _install_secret_scope(monkeypatch, "")
+    built = _capture_client(monkeypatch)
+    ctx = FakeCtx(config={"zambo_key": "plaintext-key-must-not-be-used"})
+    register(ctx)
+    assert built.get("api_key") is None
+
+
+def test_register_without_secret_scope_still_registers(monkeypatch):
+    # Outside Hermes there is no agent.secret_scope: the plugin must load
+    # keyless instead of failing registration.
+    monkeypatch.setitem(sys.modules, "agent.secret_scope", None)
+    built = _capture_client(monkeypatch)
+    ctx = FakeCtx()
+    register(ctx)
+    assert built.get("api_key") is None
+    assert "zambo_wrap_session" in ctx.tools
 
 
 def test_trial_required_refusal_raises_and_buffers():
